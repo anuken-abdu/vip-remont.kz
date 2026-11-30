@@ -61,7 +61,7 @@ def minify_css(s):
     s = re.sub(r"\s*\n\s*", "", s)
     return re.sub(r"\s*([{};,>])\s*", r"\1", s).replace(";}", "}")
 CSS = minify_css((ROOT / "src" / "styles.css").read_text(encoding="utf-8"))
-if (ROOT / "assets" / "img" / "uzor.webp").exists(): CSS += ".soft,.calc{background-image:url(/assets/img/uzor.webp);background-size:var(--uzor,480px);background-repeat:repeat}"
+if (ROOT / "assets" / "img" / "uzor.webp").exists(): CSS += ".soft,.calc{background-image:url(/assets/img/uzor.webp);background-size:cover;background-position:center;background-repeat:no-repeat}"
 
 def conv_js():
     if not (GADS_ID and GADS_LABEL): return ""

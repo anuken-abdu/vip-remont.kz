@@ -23,7 +23,7 @@ def slug(name): return "".join(c if c.isalnum() or c == "-" else "-" for c in na
 def main():
     n = 0
     for f in sorted((O / "uslugi").glob("*")):
-        if f.suffix.lower() in EXT: save(f, A / "uslugi" / slug(f.stem), 3 / 2); n += 1
+        if f.suffix.lower() in EXT: save(f, A / "uslugi" / slug(f.stem), 4 / 3); n += 1
     for f in sorted((O / "hero").glob("*")):                       # pc.jpg (16:9) и mob.jpg (4:5)
         if f.suffix.lower() in EXT and f.stem in ("pc", "mob"):
             save(f, A / "hero" / f.stem, 16 / 9 if f.stem == "pc" else 4 / 5, (800, 1200, 1920) if f.stem == "pc" else (480, 800), q=78); n += 1
