@@ -281,9 +281,9 @@ button,input,textarea{font:inherit;color:inherit}
 .bs{display:grid;gap:40px 80px;align-items:center}
 @media (min-width:900px){.bs{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}}
 .bs-i{position:relative;border-radius:var(--r);overflow:hidden;aspect-ratio:4/5;max-height:720px;background:var(--latte)}
-.bs-i img,.bs-i .noph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.bs-i img,.bs-i .noph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 15%}
 .bs-t h2{font-size:clamp(36px,4.4vw,68px);margin-bottom:20px}
-@media (max-width:899px){.bs-i{aspect-ratio:4/3}}
+@media (max-width:899px){.bs-i{aspect-ratio:4/5;max-height:none;width:100%;max-width:520px}}
 
 /* районы, статьи, вопросы */
 .dl{display:grid;border-top:1px solid #ddd1c0}
