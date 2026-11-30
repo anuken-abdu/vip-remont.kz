@@ -90,7 +90,7 @@ def crumbs_ld(items):
 def faq_ld(faq): return {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]}
 
 def logo():
-    inner = ('<img src="/assets/logo.webp" alt="" width="200" height="48" decoding="async">' if has_logo() else '<b>VIP<i>Remont</i></b>')
+    inner = ('<img src="/assets/logo.webp" alt="" width="552" height="120" decoding="async">' if has_logo() else '<b>VIP<i>Remont</i></b>')
     return f'<a class="logo" href="/" aria-label="{BRAND} — на главную">{inner}</a>'
 
 NAV = [("Услуги", "/uslugi/"), ("Элитный ремонт", "/elitnyy-remont/"), ("Портфолио", "/portfolio/"), ("Цены", "/ceny/"), ("О компании", "/o-kompanii/"), ("Контакты", "/kontakty/")]
