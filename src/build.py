@@ -79,7 +79,7 @@ def org():
     return {"@type": "HomeAndConstructionBusiness", "@id": SITE_URL + "/#org", "name": BRAND, "url": SITE_URL + "/", "telephone": PHONE_TEL,
             "description": "Ремонт квартир, домов и коммерческих помещений в Астане: под ключ, капитальный, косметический, дизайнерский и элитный ремонт, все виды отделочных работ.",
             "image": SITE_URL + "/assets/og.png", "logo": SITE_URL + "/assets/icon-512.png",
-            "address": {"@type": "PostalAddress", "addressLocality": CITY, "addressCountry": "KZ"},
+            "legalName": LEGAL_NAME, "address": {"@type": "PostalAddress", "streetAddress": OFFICE, "addressLocality": CITY, "addressCountry": "KZ"}, "hasMap": OFFICE_MAP,
             "geo": {"@type": "GeoCoordinates", "latitude": GEO[0], "longitude": GEO[1]},
             "areaServed": [{"@type": "City", "name": CITY}] + [{"@type": "AdministrativeArea", "name": f"район {d['name']}, {CITY}"} for d in DISTRICTS],
             "employee": {"@type": "Person", "name": DIRECTOR, "jobTitle": "Руководитель компании"}, "currenciesAccepted": "KZT", "sameAs": [WA],
@@ -127,12 +127,12 @@ def footer():
     nav = "".join(f'<a href="{u}">{n}</a>' for n, u in NAV[2:] + MORE)
     return f'''<footer class="ft"><div class="w">
 <div class="ft-top"><div class="ft-a">{logo()}<p>Ремонт квартир, домов и коммерческих помещений в Астане — от косметического до элитного. Своя бригада, цена в договоре.</p>
-<a class="ft-tel" href="tel:{PHONE_TEL}">{PHONE_DISPLAY}</a><a href="{wa(HELLO)}" target="_blank" rel="noopener">Написать в WhatsApp</a></div>
+<a class="ft-tel" href="tel:{PHONE_TEL}">{PHONE_DISPLAY}</a><a href="{wa(HELLO)}" target="_blank" rel="noopener">Написать в WhatsApp</a><a href="{OFFICE_MAP}" target="_blank" rel="noopener">Офис: {CITY}, {OFFICE}</a></div>
 <div><p class="ft-h">{CATN["vid"]}</p>{col("vid")}</div>
 <div><p class="ft-h">{CATN["obj"]}</p>{col("obj")}<p class="ft-h ft-h2">{CATN["stil"]}</p>{col("stil")}</div>
 <div><p class="ft-h">{CATN["pom"]}</p>{col("pom")}<p class="ft-h ft-h2">Компания</p>{nav}<a href="{POLICY}">Политика конфиденциальности</a></div></div>
 <div class="ft-rab"><p class="ft-h">{CATN["rab"]}</p><div>{col("rab")}</div></div>
-<div class="bt"><span>© {BRAND}, {CITY}</span><a href="https://www.anuken.kz" target="_blank" rel="noopener">Разработка и продвижение Anuken.kz</a></div>
+<div class="bt"><span>© {BRAND}, {LEGAL_NAME}</span><a href="https://www.anuken.kz" target="_blank" rel="noopener">Разработка и продвижение Anuken.kz</a></div>
 </div></footer>'''
 
 CHAT_Q = ["Сколько стоит ремонт?", "Делаете элитный ремонт?", "Как быстро будет смета?", "Кто закупает материалы?"]
@@ -452,10 +452,12 @@ def build_about():
 
 def build_contacts():
     cr = [("Главная", "/"), ("Контакты", "/kontakty/")]
-    ct = f'''<dl class="ct"><div><dt>Телефон и WhatsApp</dt><dd><a href="tel:{PHONE_TEL}">{PHONE_DISPLAY}</a></dd></div><div><dt>WhatsApp</dt><dd><a href="{wa(HELLO)}" target="_blank" rel="noopener">Написать сообщение</a></dd></div>
+    ct = f'''<dl class="ct"><div><dt>Телефон и WhatsApp</dt><dd><a href="tel:{PHONE_TEL}">{PHONE_DISPLAY}</a><br><a href="{wa(HELLO)}" target="_blank" rel="noopener">Написать в WhatsApp</a></dd></div>
+<div><dt>Офис</dt><dd><a href="{OFFICE_MAP}" target="_blank" rel="noopener">{CITY}, {OFFICE}</a></dd></div>
 <div><dt>Руководитель</dt><dd>{DIRECTOR}</dd></div><div><dt>Где работаем</dt><dd>Вся Астана: Есиль, Алматы, Сарыарка, Байконыр, Нура</dd></div></dl>'''
+    rq = '<h2 class="rq-h">Реквизиты</h2><dl class="rq">' + "".join(f'<div><dt>{a}</dt><dd>{b}</dd></div>' for a, b in LEGAL) + '</dl>'
     body = f"""{phero(cr, "Контакты", f"{BRAND} — ремонт квартир в Астане. Звоните или пишите в WhatsApp: ответим на вопросы и договоримся о замере в любом районе города.", svc_img("remont-kuhni"))}
-<section class="s"><div class="w">{ct}</div></section>{calc(ctx="Контакты")}"""
+<section class="s"><div class="w">{ct}{rq}</div></section>{calc(ctx="Контакты")}"""
     page("/kontakty/", "Контакты — ремонт квартир в Астане | VIP Remont",
          f"Ремонт квартир в Астане: {PHONE_DISPLAY}, WhatsApp. Выезжаем на замер во все районы города, смета за 3 часа.", body, "/kontakty/", [crumbs_ld(cr)])
 
@@ -491,6 +493,8 @@ def build_meta():
 ## Контакты
 - Телефон и WhatsApp: {PHONE_DISPLAY}
 - Руководитель: {DIRECTOR}
+- Офис: {CITY}, {OFFICE} ({OFFICE_MAP})
+- Компания: {LEGAL_NAME}
 - География: вся Астана — Есиль, Алматы, Сарыарка, Байконыр, Нура
 - Портфолио: {SITE_URL}/portfolio/
 
