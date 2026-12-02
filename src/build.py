@@ -330,7 +330,7 @@ def build_home():
 <div>{sh("Работаем по всей Астане", link=("Районы", "/rayony/"))}{districts_html()}</div></div></section>
 <section class="s"><div class="w">{sh("Статьи о ремонте", link=("Все статьи", "/stati/"))}{articles_html()}</div></section>"""
     page("/", "Ремонт квартир в Астане под ключ — VIP Remont",
-         "Ремонт квартир в Астане: под ключ, капитальный, дизайнерский и элитный. Своя бригада, смета за 3 часа после замера, цена фиксируется в договоре.",
+         "Ремонт квартир в Астане под ключ с материалами: от косметического до элитного. Своя бригада, смета за 3 часа после замера, цена фиксируется в договоре.",
          body, "/", [faq_ld(COMMON_FAQ[:6])], preload=pre)
 
 def build_services_index():
@@ -369,7 +369,7 @@ def build_services():
 {calc(QUIZ_VID.get(s["slug"], "Отдельные работы" if s["cat"] == "rab" else ""), ctx=s["name"])}
 <section class="s"><div class="w">{sh("Смотрите также", link=("Все услуги", "/uslugi/"))}{cards(same)}</div></section>"""
         t = s["title"] or (f"{s['h1']} | {BRAND}" if len(s["h1"]) + len(BRAND) + 3 <= 60 else s["h1"])
-        d = f"{s['short']}. {s['h1']}: смета за 3 часа после замера, цена фиксируется в договоре, своя бригада."
+        d = s.get("desc") or f"{s['short']}. {s['h1']}: смета за 3 часа после замера, цена фиксируется в договоре, своя бригада."
         if len(d) > 160: d = f"{s['h1']}: {s['short'].lower()}. Смета за 3 часа после замера, цена в договоре."
         if len(d) > 160: d = f"{s['h1']}. Смета за 3 часа после замера, цена в договоре, своя бригада."
         srv = {"@type": "Service", "name": s["h1"], "serviceType": s["name"], "description": s["lead"], "provider": {"@id": SITE_URL + "/#org"},
