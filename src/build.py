@@ -31,28 +31,33 @@ WA_IC = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d
 
 # ---------------------------------------------------------------- фото: показываются, когда файлы есть; иначе — аккуратная заглушка того же размера
 IMG = ROOT / "assets" / "img"
+def _ver(p):   # версия файла по содержимому: новое фото с тем же именем сразу видно у всех, без старого кэша
+    import hashlib
+    return hashlib.md5((ROOT / p.lstrip("/")).with_name(Path(p).name + "-800.webp").read_bytes()).hexdigest()[:8]
 def _has(p): return (ROOT / p.lstrip("/")).with_name(Path(p).name + "-800.webp").exists()
 def pic(p, alt, sizes, w, h, eager=False, ss=(480, 800, 1200), cls=""):
     if p and _has(p):
         pr = 'fetchpriority="high"' if eager else 'loading="lazy"'
-        sset = ", ".join(f"{p}-{s}.webp {s}w" for s in ss)
-        return f'<img{" class=" + chr(34) + cls + chr(34) if cls else ""} src="{p}-800.webp" srcset="{sset}" sizes="{sizes}" alt="{E(alt)}" width="{w}" height="{h}" {pr} decoding="async">'
+        v = _ver(p)
+        sset = ", ".join(f"{p}-{s}.webp?v={v} {s}w" for s in ss)
+        return f'<img{" class=" + chr(34) + cls + chr(34) if cls else ""} src="{p}-800.webp?v={v}" srcset="{sset}" sizes="{sizes}" alt="{E(alt)}" width="{w}" height="{h}" {pr} decoding="async">'
     return f'<span class="noph{" " + cls if cls else ""}" role="img" aria-label="{E(alt)}"></span>'
 def svc_img(slug): return f"/assets/img/uslugi/{slug}"
 def pf_photos(slug):
     d = IMG / "portfolio" / slug
     return [f"/assets/img/portfolio/{slug}/{f.name[:-9]}" for f in sorted(d.glob("*-800.webp"))] if d.exists() else []
 def boss_img(): return "/assets/img/rukovoditel"
+def _logo_v(): return __import__("hashlib").md5((ROOT / "assets" / "logo.webp").read_bytes()).hexdigest()[:8]
 def has_logo(): return (ROOT / "assets" / "logo.webp").exists()
 def hero_pic(alt):
     """Главный фон: отдельные фото для ПК (16:9) и телефона (4:5)."""
     pc, mob = IMG / "hero" / "pc-1200.webp", IMG / "hero" / "mob-800.webp"
     if not pc.exists(): return '<span class="hero-bg noph" aria-hidden="true"></span>', ""
-    src_m = f'<source media="(max-width: 767px)" srcset="/assets/img/hero/mob-480.webp 480w, /assets/img/hero/mob-800.webp 800w" sizes="100vw">' if mob.exists() else ""
-    h = (f'<picture class="hero-bg">{src_m}<img src="/assets/img/hero/pc-1200.webp" srcset="/assets/img/hero/pc-800.webp 800w, /assets/img/hero/pc-1200.webp 1200w, /assets/img/hero/pc-1920.webp 1920w" '
+    src_m = f'<source media="(max-width: 767px)" srcset="/assets/img/hero/mob-480.webp?v={_ver("/assets/img/hero/mob")} 480w, /assets/img/hero/mob-800.webp?v={_ver("/assets/img/hero/mob")} 800w" sizes="100vw">' if mob.exists() else ""
+    h = (f'<picture class="hero-bg">{src_m}<img src="/assets/img/hero/pc-1200.webp?v={_ver("/assets/img/hero/pc")}" srcset="/assets/img/hero/pc-800.webp?v={_ver("/assets/img/hero/pc")} 800w, /assets/img/hero/pc-1200.webp?v={_ver("/assets/img/hero/pc")} 1200w, /assets/img/hero/pc-1920.webp?v={_ver("/assets/img/hero/pc")} 1920w" '
          f'sizes="100vw" alt="{E(alt)}" width="1920" height="1080" fetchpriority="high" decoding="async"></picture>')
-    pre = (f'<link rel="preload" as="image" href="/assets/img/hero/mob-800.webp" imagesrcset="/assets/img/hero/mob-480.webp 480w, /assets/img/hero/mob-800.webp 800w" imagesizes="100vw" media="(max-width: 767px)">\n' if mob.exists() else "") + \
-          f'<link rel="preload" as="image" href="/assets/img/hero/pc-1200.webp" imagesrcset="/assets/img/hero/pc-800.webp 800w, /assets/img/hero/pc-1200.webp 1200w, /assets/img/hero/pc-1920.webp 1920w" imagesizes="100vw"{" media=" + chr(34) + "(min-width: 768px)" + chr(34) if mob.exists() else ""}>\n'
+    pre = (f'<link rel="preload" as="image" href="/assets/img/hero/mob-800.webp?v={_ver("/assets/img/hero/mob")}" imagesrcset="/assets/img/hero/mob-480.webp?v={_ver("/assets/img/hero/mob")} 480w, /assets/img/hero/mob-800.webp?v={_ver("/assets/img/hero/mob")} 800w" imagesizes="100vw" media="(max-width: 767px)">\n' if mob.exists() else "") + \
+          f'<link rel="preload" as="image" href="/assets/img/hero/pc-1200.webp?v={_ver("/assets/img/hero/pc")}" imagesrcset="/assets/img/hero/pc-800.webp?v={_ver("/assets/img/hero/pc")} 800w, /assets/img/hero/pc-1200.webp?v={_ver("/assets/img/hero/pc")} 1200w, /assets/img/hero/pc-1920.webp?v={_ver("/assets/img/hero/pc")} 1920w" imagesizes="100vw"{" media=" + chr(34) + "(min-width: 768px)" + chr(34) if mob.exists() else ""}>\n'
     return h, pre
 
 # ---------------------------------------------------------------- общее
@@ -61,7 +66,7 @@ def minify_css(s):
     s = re.sub(r"\s*\n\s*", "", s)
     return re.sub(r"\s*([{};,>])\s*", r"\1", s).replace(";}", "}")
 CSS = minify_css((ROOT / "src" / "styles.css").read_text(encoding="utf-8"))
-if (ROOT / "assets" / "img" / "uzor.webp").exists(): CSS += ".soft,.calc{background-image:url(/assets/img/uzor.webp);background-size:cover;background-position:center;background-repeat:no-repeat}"
+if (ROOT / "assets" / "img" / "uzor.webp").exists(): CSS += ".soft,.calc{background-image:url(/assets/img/uzor.webp?v=" + __import__("hashlib").md5((ROOT / "assets" / "img" / "uzor.webp").read_bytes()).hexdigest()[:8] + ");background-size:cover;background-position:center;background-repeat:no-repeat}"
 
 def conv_js():
     if not (GADS_ID and GADS_LABEL): return ""
@@ -90,7 +95,7 @@ def crumbs_ld(items):
 def faq_ld(faq): return {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]}
 
 def logo():
-    inner = ('<img src="/assets/logo.webp" alt="" width="552" height="120" decoding="async">' if has_logo() else '<b>VIP<i>Remont</i></b>')
+    inner = (f'<img src="/assets/logo.webp?v={_logo_v()}" alt="" width="552" height="120" decoding="async">' if has_logo() else '<b>VIP<i>Remont</i></b>')
     return f'<a class="logo" href="/" aria-label="{BRAND} — на главную">{inner}</a>'
 
 NAV = [("Услуги", "/uslugi/"), ("Элитный ремонт", "/elitnyy-remont/"), ("Портфолио", "/portfolio/"), ("Цены", "/ceny/"), ("О компании", "/o-kompanii/"), ("Контакты", "/kontakty/")]
