@@ -73,8 +73,12 @@ def conv_js():
     return ("<script>\n  function gtag_report_conversion(url) {\n    var done = false;\n    var callback = function () { if (done) return; done = true; if (typeof(url) != 'undefined') { window.location = url; } };\n"
             f"    if (typeof gtag === 'function') {{ gtag('event', 'conversion', {{ 'send_to': '{GADS_ID}/{GADS_LABEL}', 'event_callback': callback }}); }}\n"
             "    setTimeout(callback, 800);\n    return false;\n  }\n</script>\n")
+def gtm():
+    if not GTM_ID: return ""
+    return (f'<script async src="https://www.googletagmanager.com/gtm.js?id={GTM_ID}"></script>\n'
+            "<script>\n  window.dataLayer = window.dataLayer || [];\n  function gtag(){dataLayer.push(arguments);}\n  gtag('js', new Date());\n</script>\n")
 def gtag():
-    if not TAG_ID: return ""
+    if not TAG_ID or GTM_ID: return ""
     return ("<!-- Google tag (gtag.js) -->\n"
             f'<script async src="https://www.googletagmanager.com/gtag/js?id={TAG_ID}"></script>\n'
             "<script>\n  window.dataLayer = window.dataLayer || [];\n  function gtag(){dataLayer.push(arguments);}\n  gtag('js', new Date());\n\n"
@@ -177,7 +181,7 @@ def page(path, title, desc, body, cur="", ld=None, noindex=False, og_type="websi
     doc = f'''<!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
+{gtm()}<meta charset="utf-8">
 {gtag()}<script>document.documentElement.className+=" js"</script>
 {conv_js()}<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 {f'<meta name="google-site-verification" content="{GSC_META}" />' + chr(10) if GSC_META else ""}<title>{E(title)}</title>
