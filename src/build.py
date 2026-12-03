@@ -71,8 +71,10 @@ if (ROOT / "assets" / "img" / "uzor.webp").exists(): CSS += ".soft,.calc{backgro
 def conv_js():
     if not (GADS_ID and GADS_LABEL): return ""
     return ("<script>\n  function gtag_report_conversion(url) {\n    var done = false;\n    var callback = function () { if (done) return; done = true; if (typeof(url) != 'undefined') { window.location = url; } };\n"
-            f"    if (typeof gtag === 'function') {{ gtag('event', 'conversion', {{ 'send_to': '{GADS_ID}/{GADS_LABEL}', 'event_callback': callback }}); }}\n"
-            "    setTimeout(callback, 800);\n    return false;\n  }\n</script>\n")
+            f"    if (typeof gtag === 'function') {{ gtag('event', 'conversion', {{ 'send_to': '{GADS_ID}/{GADS_LABEL}', 'value': 1.0, 'currency': 'USD', 'event_callback': callback }}); }}\n"
+            "    setTimeout(callback, 800);\n    return false;\n  }\n"
+            + (f"  function gtag_report_wa() {{ if (typeof gtag === 'function') gtag('event', 'conversion', {{ 'send_to': '{GADS_ID}/{GADS_WA_LABEL}' }}); }}\n" if GADS_WA_LABEL else "")
+            + "</script>\n")
 def gtm():
     if not GTM_ID: return ""
     return (f'<script async src="https://www.googletagmanager.com/gtm.js?id={GTM_ID}"></script>\n'
@@ -214,7 +216,7 @@ def page(path, title, desc, body, cur="", ld=None, noindex=False, og_type="websi
     doc = head + sep + typo(rest)
     if GADS_ID and GADS_LABEL:
         doc = re.sub(r'<a ([^>]*?)href="tel:([^"]+)"', lambda m: f'<a {m.group(1)}href="tel:{m.group(2)}" onclick="return gtag_report_conversion(&#39;tel:{m.group(2)}&#39;)"', doc)
-        doc = re.sub(r'<a ([^>]*?)href="(https://wa\.me/[^"]+)"', lambda m: f'<a {m.group(1)}href="{m.group(2)}" onclick="gtag_report_conversion()"', doc)
+        doc = re.sub(r'<a ([^>]*?)href="(https://wa\.me/[^"]+)"', lambda m: f'<a {m.group(1)}href="{m.group(2)}" onclick="gtag_report_wa()"', doc) if GADS_WA_LABEL else doc
     out = DIST / path.strip("/") / "index.html" if path != "/404.html" else DIST / "404.html"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(doc, encoding="utf-8")

@@ -7,6 +7,7 @@
 
   /* ---------- конверсии: ссылки tel: и wa.me получают onclick при сборке; здесь — форма и ссылки, созданные скриптом ---------- */
   function conv() { if (typeof window.gtag_report_conversion === "function") window.gtag_report_conversion(); }
+  function convWa() { if (typeof window.gtag_report_wa === "function") window.gtag_report_wa(); }
 
   /* ---------- меню-панель ---------- */
   var drawer = $("#drawer"), burger = $(".burger");
@@ -83,7 +84,7 @@
         (el.desc.value.trim() ? "\nЗадача: " + el.desc.value.trim() : "") +
         "\nИмя: " + (el.name.value.trim() || "—") + "\nТелефон: " + el.phone.value.trim() +
         (qz.dataset.ctx ? "\nСтраница: " + qz.dataset.ctx : "");
-      conv();
+      convWa();
       window.open(WA_BASE + encodeURIComponent(t), "_blank", "noopener");
       if (!$(".qz-ok", qz)) { var ok = document.createElement("p"); ok.className = "qz-ok full"; ok.setAttribute("role", "status"); ok.textContent = "Открыли WhatsApp — отправьте сообщение, и мастер свяжется с вами."; $(".qs-f", qz).appendChild(ok); }
     });
@@ -126,7 +127,8 @@
     (svs || []).slice(0, 3).forEach(function (s) { var a = document.createElement("a"); a.className = "sv"; a.href = s.u; a.textContent = s.n; box.appendChild(a); });
     var tel = document.createElement("a"); tel.href = "tel:" + CFG.tel; tel.textContent = ct("call") || "Позвонить";
     var w = document.createElement("a"); w.href = WA_BASE + encodeURIComponent(CFG.hello + (q ? "\n" + (ct("q") || "Вопрос") + ": " + q : "")); w.target = "_blank"; w.rel = "noopener"; w.textContent = ct("wa") || "В WhatsApp";
-    [tel, w].forEach(function (a) { a.addEventListener("click", function () { conv(); }); box.appendChild(a); });
+    tel.addEventListener("click", function () { conv(); }); w.addEventListener("click", function () { convWa(); });
+    [tel, w].forEach(function (a) { box.appendChild(a); });
     list.appendChild(box); scroll();
   };
   var pickSv = function (t) {
@@ -167,7 +169,7 @@
     $("[data-chat-x]", chat).addEventListener("click", closeChat);
     $(".chat-f", chat).addEventListener("submit", function (e) { e.preventDefault(); var i = this.elements.q; ask(i.value); i.value = ""; });
     $$(".chat-q button", chat).forEach(function (b) { b.addEventListener("click", function () { ask(b.textContent); }); });
-    $(".chat-w", chat).addEventListener("click", function () { conv(); });
+    $(".chat-w", chat).addEventListener("click", function () { convWa(); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && chat && !chat.hidden) closeChat(); });
     loadData().then(function () { add(ct("hi") || "Здравствуйте! Чем помочь?"); });
     return true;

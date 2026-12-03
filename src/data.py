@@ -24,7 +24,7 @@ LEGAL = [                               # реквизиты компании �
 LEGAL_NAME = "ИП BAU TURNKEY REPAIRS"
 
 GTM_ID = "GTM-TMXPM5PZ"  # тег Google (контейнер) — вставляется сразу после <head>
-TAG_ID = ""; TAG_GA = ""; GADS_ID = ""; GADS_LABEL = ""; GSC_META = ""
+TAG_ID = ""; TAG_GA = ""; GADS_ID = "AW-18610931638"; GADS_LABEL = "osFYCKWwpsQdELaPsapF"; GADS_WA_LABEL = ""; GSC_META = ""
 ARTICLE_DATE = "2026-11-18"
 
 # ---------------------------------------------------------------- подтверждённые условия работы
