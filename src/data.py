@@ -5,9 +5,9 @@
 BRAND = "VIP Remont"
 SITE_URL = "https://www.vip-remont.kz"
 CITY = "Астана"
-PHONE_DISPLAY = "8 747 647 86 05"
-PHONE_TEL = "+77476478605"
-WA_NUMBER = "77476478605"
+PHONE_DISPLAY = "8 707 291 54 53"
+PHONE_TEL = "+77072915453"
+WA_NUMBER = "77072915453"
 DIRECTOR = "Серик Матаев"
 GEO = (51.183856, 71.477153)          # офис на карте 2ГИС
 OFFICE = "улица Жетиген, 25а"
